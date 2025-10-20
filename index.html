@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mini PlayStore - Navbar Bottom dengan Popup</title>
+<style>
+  /* Reset & dasar */
+  body, html {
+    margin: 0; padding: 0;
+    font-family: Arial, sans-serif;
+    background-image: url('bgsite.gif');
+    min-height: 100vh;
+  }
+  
+      header {
+      background:#DC143C;
+      color:white;
+      padding:10px 16px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      font-size:14px;
+      position:sticky;
+      top:0;
+      z-index:1000;
+    }
+    header h1 { margin:0; font-size:18px; }
+    .cart-btn {
+      background:white; color:#2d6cdf; border:1px solid #2d6cdf;
+      padding:4px 8px; border-radius:5px; font-size:12px;
+    }
+    .category-bar {
+      background:#00000080;
+      padding:10px 16px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      position:sticky;
+      top:46px;
+      z-index:999;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .category-bar button {
+      background:	#DC143C;
+      border:none;
+      padding:6px 12px;
+      border-radius:20px;
+      font-size:13px;
+      color: #fff;
+      cursor:pointer;
+    }
+    .category-bar button.active {
+      background:#2d6cdf;
+      color:white;
+    }
+    main { padding:16px; }
+    .product-list {
+      display:grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap:12px;
+    }
+    .card {
+      background:white;
+      border: 2px solid transparent; /* Mulai dengan border transparan */
+  border-radius: 10px;
+  animation: colorful-border 2s linear infinite; /* Atur animasi */
+      box-shadow:0 1px 4px rgba(0,0,0,0.1);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      font-size:13px;
+    }
+
+@keyframes colorful-border {
+  0% { border-color: red; } /* Mulai dengan merah */
+  25% { border-color: blue; } /* Ganti ke biru */
+  50% { border-color: green; } /* Ganti ke hijau */
+  75% { border-color: purple; } /* Ganti ke ungu */
+  100% { border-color: red; } /* Kembali ke merah */
+}
+    .card img {
+      width:100%;
+      height:120px;
+      object-fit:cover;
+    }
+    .card-body {
+      padding:10px;
+      flex:1;
+      display:flex;
+      flex-direction:column;
+    }
+    .card-body h3 {
+      margin:0 0 4px 0;
+      font-size:14px;
+    }
+    .price {
+      color:#0b7a3f;
+      font-weight:bold;
+      margin:4px 0;
+    }
+    .desc {
+      font-size:12px;
+      color:#555;
+      flex:1;
+      margin-bottom:8px;
+    }
+    .actions button {
+      margin-right:6px;
+      padding:4px 8px;
+      border:none;
+      background:#dc143c;
+      color:white;
+      border-radius:4px;
+      cursor:pointer;
+      font-size:12px;
+    }
+
+    /* Checkout form */
+    #cart-form {
+      display:none;
+      position:fixed;
+      top:10%;
+      left:50%;
+      transform:translateX(-50%);
+      background:white;
+      padding:16px;
+      border-radius:8px;
+      box-shadow:0 2px 10px rgba(0,0,0,0.2);
+      width:90%;
+      max-width:400px;
+      z-index:9999;
+      font-size:14px;
+    }
+    #cart-form h3 { margin-top:0; }
+    #cart-form input {
+      width:100%;
+      padding:8px;
+      margin-bottom:10px;
+      border:1px solid #ccc;
+      border-radius:5px;
+    }
+    #cart-form button {
+      background:green;
+      color:white;
+      padding:8px 12px;
+      border:none;
+      border-radius:5px;
+      cursor:pointer;
+    }
+    #cart-form .close-btn {
+      background:#000;
+      margin-left:8px;
+      font-size: 4px;
+    }
+    .overlay {
+      position:fixed;
+      top:0; left:0; right:0; bottom:0;
+      background:rgba(0,0,0,0.4);
+      display:none;
+      z-index:998;
+    }
+
+  /* Bottom navbar */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: #00000080;
+    border-top: 1px solid #;
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 0;
+    box-shadow: 0 -1px 6px rgba(0,0,0,0.1);
+    z-index: 1000;
+  }
+
+  .bottom-nav button {
+    flex: 1;
+    background: none;
+    border: none;
+    padding: 6px 0 4px;
+    font-size: 12px;
+    color: #DC143C;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: color 0.3s;
+  }
+  .bottom-nav button:hover {
+    color: #2d6cdf;
+  }
+  .bottom-nav button.active {
+    color: #2d6cdf;
+    font-weight: 600;
+  }
+
+  /* Icon simple SVG style */
+  .bottom-nav svg {
+    width: 24px;
+    height: 24px;
+    color: #DC143C;
+    margin-bottom: 2px;
+    fill: currentColor;
+  }
+
+  /* Modal overlay */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: rgba(0,0,0,0.4);
+    z-index: 2000;
+    animation: fadeInBg 0.3s ease forwards;
+  }
+
+  /* Modal box */
+  .modal-box {
+    background: white;
+    width: 90%;
+    max-width: 420px;
+    margin: 10vh auto;
+    padding: 24px 20px 20px;
+    border-radius: 10px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+    position: relative;
+    animation: slideDown 0.3s ease forwards;
+  }
+
+  .modal-box h3 {
+    margin-top: 0;
+    margin-bottom: 12px;
+    color: #2d6cdf;
+  }
+
+  .modal-box p, .modal-box ul {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #333;
+    margin-bottom: 12px;
+  }
+
+  .modal-box ul {
+    padding-left: 18px;
+  }
+
+  /* Close button */
+  .close-btn {
+    position: absolute;
+    top: 10px; right: 14px;
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    color: #999;
+    transition: color 0.2s;
+  }
+  .close-btn:hover {
+    color: #2d6cdf;
+  }
+
+  /* Animations */
+  @keyframes fadeInBg {
+    from {opacity: 0;}
+    to {opacity: 1;}
+  }
+  @keyframes slideDown {
+    from {opacity: 0; transform: translateY(-20px);}
+    to {opacity: 1; transform: translateY(0);}
+  }
+
+  /* Link style inside modal */
+  .modal-box a {
+    color: #2d6cdf;
+    text-decoration: none;
+  }
+  .modal-box a:hover {
+    text-decoration: underline;
+  }
+
+  /* Responsive text scaling */
+  @media (max-width: 400px) {
+    .bottom-nav button {
+      font-size: 11px;
+    }
+    .modal-box {
+      padding: 20px 16px 16px;
+    }
+  }
+</style>
+</head>
+<body>
+  <header>
+  <h1>RedStore</h1>
+  <button class="cart-btn" onclick="openCheckoutForm()">🛒 Checkout (<span id="cart-count">0</span>)</button>
+</header>
+
+<div id="statistik-container" style="padding: 16px; background: #fff; margin: 16px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.05); font-family: Arial, sans-serif;"><center>
+  <h3 style="color: #2d6cdf; margin-top: 0;">WARNING</h3></center></div>
+
+<div class="category-bar" id="category-bar">
+  <!-- Kategori akan di-generate dengan JS -->
+</div>
+
+<main>
+  <div class="product-list" id="product-list"></div>
+</main>
+
+<div class="overlay" id="overlay" onclick="closeCheckoutForm()"></div>
+
+<div id="cart-form">
+  <h3>Formulir Order</h3>
+  <input type="text" id="name" placeholder="Nama Lengkap" required />
+  <input type="email" id="email" placeholder="Email" required />
+  <input type="tel" id="phone" placeholder="Nomor HP" required />
+  <input type="text" id="amount" readonly />
+  <button onclick="submitOrder()">Kirim ke WhatsApp</button>
+  <button class="close-btn" onclick="closeCheckoutForm()">Batal</button>
+</div>
+
+<main>
+</main>
+<br><br>
+<!-- Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button class="close-btn" aria-label="Tutup informasi" onclick="closeModal()">×</button>
+    <div id="modal-body">
+      <!-- Isi konten popup muncul di sini -->
+    </div>
+  </div>
+</div>
+
+<!-- Navbar bawah -->
+<nav class="bottom-nav" role="navigation" aria-label="Navigasi utama">
+  <button id="btn-promo" aria-pressed="false" onclick="showModal('promo')" title="Promo">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L2 7v13h20V7L12 2zM7 18H5v-2h2v2zm0-4H5v-2h2v2zm4 4h-2v-2h2v2zm0-4h-2v-2h2v2zm4 4h-2v-2h2v2zm0-4h-2v-2h2v2z"/></svg>
+    Promo
+  </button>
+  <button id="btn-garansi" aria-pressed="false" onclick="showModal('garansi')" title="Garansi">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1L3 5v6c0 5 3 9 9 9s9-4 9-9V5l-9-4zM7 10h10v2H7v-2z"/></svg>
+    Garansi
+  </button>
+  <button id="btn-syarat" aria-pressed="false" onclick="showModal('syarat')" title="Syarat">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18V4H3zm16 14H5V8h14v10zM9 10h6v2H9v-2z"/></svg>
+    Syarat
+  </button>
+  <button id="btn-bantuan" aria-pressed="false" onclick="showModal('bantuan')" title="Bantuan">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1010 10A10 10 0 0012 2zm1 16h-2v-2h2zm1.07-7.75l-.9.92A1.49 1.49 0 0012.5 13h-1v-1h1a.5.5 0 00.36-.85l-1.07-1.07a1.5 1.5 0 012.12-2.12 1.5 1.5 0 01.29 1.94z"/></svg>
+    Bantuan
+  </button>
+</nav>
+
+
+
+<script>
+const products = [
+  { id: 1, title: "👥10K+ <br> Venom Whatsappp",title2: "👥10K+ <br> Venom Whatsappp", category: "Tools", description: "Catatan pintar dengan sinkronisasi cloud.", price: 150.99, image: "vwhatsapp.png"},
+  { id: 2, title: "Marketblast", category: "Tools", description: "Tools riset dan optimasi terbaik dengan fitur terlengkap.", price: 25.99, image: "https://via.placeholder.com/300x150?text=Runner" },
+  { id: 3, title: "Photo Magic", category: "Fotografi", description: "Edit foto Anda dengan efek profesional.", price: 3.99, image: "https://via.placeholder.com/300x150?text=Photo" },
+  { id: 4, title: "LearnLang", category: "Pendidikan", description: "Belajar bahasa baru dengan cepat dan mudah.", price: 4.99, image: "https://via.placeholder.com/300x150?text=Learn" },
+  { id: 5, title: "FocusTime", category: "Produktivitas", description: "Aplikasi Pomodoro untuk fokus kerja.", price: 1.49, image: "https://via.placeholder.com/300x150?text=Focus" }
+];
+
+let cart = [];
+let activeCategory = "Semua";
+
+function getCategories() {
+  const allCats = products.map(p => p.category);
+  return ["Kategori >", ...new Set(allCats)];
+}
+
+function renderCategories() {
+  const categories = getCategories();
+  const catBar = document.getElementById('category-bar');
+  catBar.innerHTML = '';
+  categories.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.textContent = cat;
+    btn.className = (cat === activeCategory) ? 'active' : '';
+    btn.onclick = () => {
+      activeCategory = cat;
+      renderCategories();
+      renderProducts();
+    };
+    catBar.appendChild(btn);
+  });
+}
+
+function renderProducts() {
+  const list = document.getElementById('product-list');
+  list.innerHTML = '';
+  const filtered = (activeCategory === "Semua") ? products : products.filter(p => p.category === activeCategory);
+  filtered.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <img src="${p.image}" alt="${p.title}"/>
+      <div class="card-body">
+        <h3>${p.title}</h3>
+        <div class="price">Rp ${(p.price * 15000).toLocaleString('id-ID')}</div>
+        <div class="desc">${p.description.slice(0, 60)}...</div>
+        <div class="actions">
+          <button onclick="addToCart(${p.id})">Tambah</button>
+        </div>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function addToCart(id) {
+  const product = products.find(p => p.id === id);
+  const found = cart.find(i => i.id === id);
+  if (found) {
+    found.qty += 1;
+  } else {
+    cart.push({ ...product, qty: 1 });
+  }
+  updateCartCount();
+}
+
+function updateCartCount() {
+  const count = cart.reduce((sum, item) => sum + item.qty, 0);
+  document.getElementById('cart-count').textContent = count;
+}
+
+function openCheckoutForm() {
+  if (cart.length === 0) {
+    alert("Keranjang masih kosong.");
+    return;
+  }
+  document.getElementById('overlay').style.display = 'block';
+  document.getElementById('cart-form').style.display = 'block';
+  const total = cart.reduce((sum, item) => sum + item.qty * item.price * 15000, 0);
+  document.getElementById('amount').value = 'Rp ' + total.toLocaleString('id-ID');
+}
+
+function closeCheckoutForm() {
+  document.getElementById('overlay').style.display = 'none';
+  document.getElementById('cart-form').style.display = 'none';
+}
+
+function submitOrder() {
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const total = cart.reduce((sum, item) => sum + item.qty * item.price * 15000, 0);
+
+  if (!name || !email || !phone) {
+    alert("Mohon lengkapi semua data.");
+    return;
+  }
+
+  const orderDetails = cart.map(item => `- ${item.title} x${item.qty}`).join('%0A');
+  const message = `
+Halo Admin,%0ASaya ingin memesan:%0A${orderDetails}%0A%0ATotal: Rp ${total.toLocaleString('id-ID')}%0A%0ANama: ${name}%0AEmail: ${email}%0ANo HP: ${phone}
+  `.trim();
+
+  const whatsappNumber = '6281234567890'; // Ganti dengan nomor WA admin
+  const url = `https://wa.me/${whatsappNumber}?text=${encodeURI(message)}`;
+
+  window.open(url, '_blank');
+
+  cart = [];
+  updateCartCount();
+  closeCheckoutForm();
+}
+
+renderCategories();
+renderProducts();
+</script>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js')
+      .then(() => console.log("Service Worker registered"))
+      .catch(err => console.error("Service Worker failed:", err));
+  }
+</script>
+
+<script>
+  const modal = document.getElementById('modal');
+  const modalBody = document.getElementById('modal-body');
+  const buttons = {
+    promo: document.getElementById('btn-promo'),
+    garansi: document.getElementById('btn-garansi'),
+    syarat: document.getElementById('btn-syarat'),
+    bantuan: document.getElementById('btn-bantuan')
+  };
+
+  // Konten tiap menu
+  const content = {
+    promo: `
+      <h3 id="modal-title">Promo</h3>
+      <p>Dapatkan diskon hingga 50% untuk pembelian produk digital tertentu selama bulan ini.</p>
+      <ul>
+        <li>Promo hanya berlaku untuk pengguna baru.</li>
+        <li>Tidak dapat digabungkan dengan promo lainnya.</li>
+      </ul>
+    `,
+    garansi: `
+      <h3 id="modal-title">Garansi</h3>
+      <p>Semua produk digital dilengkapi dengan garansi pengembalian dalam 7 hari apabila tidak berfungsi sebagaimana mestinya.</p>
+    `,
+    syarat: `
+      <h3 id="modal-title">Syarat & Ketentuan</h3>
+      <ul>
+        <li>Transaksi bersifat final setelah pembayaran.</li>
+        <li>Produk tidak bisa dipindahtangankan ke akun lain.</li>
+      </ul>
+    `,
+    bantuan: `
+      <h3 id="modal-title">Bantuan</h3>
+      <p>Hubungi kami melalui:</p>
+      <ul>
+        <li>WhatsApp: <a href="https://wa.me/6281234567890" target="_blank" rel="noopener">+62 812-3456-7890</a></li>
+        <li>Email: <a href="mailto:support@playstoremu.id">support@playstoremu.id</a></li>
+      </ul>
+    `
+  };
+
+  // Fungsi tampilkan modal dengan konten sesuai menu
+  function showModal(menu) {
+    if (!content[menu]) return;
+    modalBody.innerHTML = content[menu];
+    modal.style.display = 'block';
+
+    // Update tombol aktif dan ARIA
+    Object.keys(buttons).forEach(key => {
+      if(key === menu) {
+        buttons[key].classList.add('active');
+        buttons[key].setAttribute('aria-pressed', 'true');
+      } else {
+        buttons[key].classList.remove('active');
+        buttons[key].setAttribute('aria-pressed', 'false');
+      }
+    });
+
+    // Simpan pilihan terakhir ke localStorage
+    localStorage.setItem('lastMenu', menu);
+
+    // Fokus ke modal (aksesibilitas)
+    modal.querySelector('.modal-box').focus();
+  }
+
+  // Tutup modal
+  function closeModal() {
+    modal.style.display = 'none';
+
+    // Reset tombol aktif (optional: bisa biarkan tetap aktif)
+    Object.keys(buttons).forEach(key => {
+      buttons[key].classList.remove('active');
+      buttons[key].setAttribute('aria-pressed', 'false');
+    });
+  }
+
+  // Klik luar modal tutup
+  window.onclick = function(e) {
+    if(e.target === modal) {
+      closeModal();
+    }
+  };
+
+  // Keyboard ESC untuk tutup modal
+  window.addEventListener('keydown', function(e) {
+    if(e.key === "Escape" && modal.style.display === 'block') {
+      closeModal();
+    }
+  });
+
+  // Saat halaman load, buka menu terakhir yang disimpan jika ada
+  document.addEventListener('DOMContentLoaded', () => {
+    const lastMenu = localStorage.getItem('lastMenu') || 'promo';
+    showModal(lastMenu);
+  });
+</script>
+
+<script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="22c831d0-c926-47e8-8776-8b1bf8abbbbe";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
+
+</body>
+</html>
